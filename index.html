@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Library Management System</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo">📚</span>
+      <div>
+        <div class="nav-title">Smart Library MS</div>
+        <div class="nav-sub">CS25C09 – Java Programming</div>
+      </div>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#" class="nav-link active" data-section="dashboard">🏠 Dashboard</a>
+      <a href="#" class="nav-link" data-section="books">📖 Books</a>
+      <a href="#" class="nav-link" data-section="members">👥 Members</a>
+      <a href="#" class="nav-link" data-section="issue">🔄 Issue / Return</a>
+      <a href="#" class="nav-link" data-section="reports">📊 Reports</a>
+    </div>
+    <div class="nav-clock" id="liveClock">--:--:--</div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </nav>
+
+  <!-- ==================== OVERDUE ALERT BANNER ==================== -->
+  <div class="alert-banner" id="overdueAlert" style="display:none;">
+    <span>⚠️ Overdue Alert: </span><span id="overdueAlertText"></span>
+    <button onclick="document.getElementById('overdueAlert').style.display='none'">✕</button>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-content">
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <section id="dashboard" class="section active">
+      <div class="section-header">
+        <h2>📊 Dashboard Overview</h2>
+        <p class="section-desc">Real-time snapshot of the library system</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">📚</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTotalBooks">0</div>
+            <div class="stat-label">Total Books</div>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statAvailable">0</div>
+            <div class="stat-label">Available Copies</div>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">📤</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statIssued">0</div>
+            <div class="stat-label">Books Issued</div>
+          </div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">⏰</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statOverdue">0</div>
+            <div class="stat-label">Overdue Books</div>
+          </div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statMembers">0</div>
+            <div class="stat-label">Total Members</div>
+          </div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <div class="stat-value" id="statFines">₹0</div>
+            <div class="stat-label">Fines Collected</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">📋 Recent Issues</div>
+          <div class="card-body">
+            <table class="table" id="recentIssuesTable">
+              <thead>
+                <tr><th>Member</th><th>Book</th><th>Due Date</th><th>Status</th></tr>
+              </thead>
+              <tbody id="recentIssuesTbody">
+                <tr><td colspan="4" class="empty-row">No issues yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">🚨 Overdue Records</div>
+          <div class="card-body">
+            <table class="table" id="overdueTable">
+              <thead>
+                <tr><th>Member</th><th>Book</th><th>Fine (₹)</th></tr>
+              </thead>
+              <tbody id="overdueTbody">
+                <tr><td colspan="3" class="empty-row">No overdue books</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BOOKS SECTION ===== -->
+    <section id="books" class="section">
+      <div class="section-header">
+        <h2>📖 Book Management</h2>
+        <button class="btn btn-primary" onclick="openModal('bookModal')">➕ Add Book</button>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="bookSearch" placeholder="🔍 Search by title, author, or ISBN…" oninput="renderBooks()" />
+        <select id="bookCategoryFilter" onchange="renderBooks()">
+          <option value="">All Categories</option>
+          <option>Fiction</option>
+          <option>Science</option>
+          <option>Technology</option>
+          <option>Mathematics</option>
+          <option>History</option>
+          <option>Reference</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <table class="table" id="booksTable">
+            <thead>
+              <tr>
+                <th>ISBN</th><th>Title</th><th>Author</th><th>Category</th>
+                <th>Total</th><th>Available</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="booksTbody">
+              <tr><td colspan="8" class="empty-row">No books added yet. Click "Add Book" to begin.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MEMBERS SECTION ===== -->
+    <section id="members" class="section">
+      <div class="section-header">
+        <h2>👥 Member Management</h2>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="openModal('studentModal')">➕ Add Student</button>
+          <button class="btn btn-secondary" onclick="openModal('facultyModal')">➕ Add Faculty</button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="memberSearch" placeholder="🔍 Search by name or ID…" oninput="renderMembers()" />
+        <select id="memberTypeFilter" onchange="renderMembers()">
+          <option value="">All Types</option>
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Name</th><th>Type</th><th>Contact</th>
+                <th>Borrow Limit</th><th>Active Borrows</th><th>Fine Rate</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="membersTbody">
+              <tr><td colspan="8" class="empty-row">No members registered yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ISSUE / RETURN SECTION ===== -->
+    <section id="issue" class="section">
+      <div class="section-header">
+        <h2>🔄 Issue / Return Books</h2>
+      </div>
+
+      <div class="issue-grid">
+        <!-- Issue Form -->
+        <div class="card">
+          <div class="card-header">📤 Issue Book</div>
+          <div class="card-body">
+            <form id="issueForm" onsubmit="handleIssue(event)">
+              <div class="form-group">
+                <label>Member ID</label>
+                <input type="text" id="issueMemberId" placeholder="e.g. STU001" required />
+              </div>
+              <div class="form-group">
+                <label>Book ISBN</label>
+                <input type="text" id="issueBookIsbn" placeholder="e.g. 978-0-13-468599-1" required />
+              </div>
+              <div id="issuePreview" class="issue-preview" style="display:none;"></div>
+              <div id="issueError" class="error-box" style="display:none;"></div>
+              <button type="submit" class="btn btn-primary btn-full">Issue Book</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Return Form -->
+        <div class="card">
+          <div class="card-header">📥 Return Book</div>
+          <div class="card-body">
+            <form id="returnForm" onsubmit="handleReturn(event)">
+              <div class="form-group">
+                <label>Member ID</label>
+                <input type="text" id="returnMemberId" placeholder="e.g. STU001" required />
+              </div>
+              <div class="form-group">
+                <label>Book ISBN</label>
+                <input type="text" id="returnBookIsbn" placeholder="e.g. 978-0-13-468599-1" required />
+              </div>
+              <div id="returnPreview" class="issue-preview" style="display:none;"></div>
+              <div id="returnError" class="error-box" style="display:none;"></div>
+              <button type="submit" class="btn btn-success btn-full">Return Book</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Issues Table -->
+      <div class="card" style="margin-top:1.5rem;">
+        <div class="card-header">📋 All Active Issues</div>
+        <div class="card-body">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Issue ID</th><th>Member</th><th>Book</th><th>Issue Date</th>
+                <th>Due Date</th><th>Fine (₹)</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="activeIssuesTbody">
+              <tr><td colspan="7" class="empty-row">No active issues.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REPORTS SECTION ===== -->
+    <section id="reports" class="section">
+      <div class="section-header">
+        <h2>📊 Reports</h2>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="exportReport()">📥 Export JSON</button>
+          <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+        </div>
+      </div>
+
+      <div class="reports-grid">
+        <div class="card">
+          <div class="card-header">📚 Books by Category</div>
+          <div class="card-body" id="categoryReport"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">👥 Members Summary</div>
+          <div class="card-body" id="memberReport"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">💰 Fine Summary</div>
+          <div class="card-body" id="fineReport"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">📜 Return History</div>
+          <div class="card-body">
+            <table class="table">
+              <thead>
+                <tr><th>Member</th><th>Book</th><th>Returned On</th><th>Fine Paid (₹)</th></tr>
+              </thead>
+              <tbody id="historyTbody">
+                <tr><td colspan="4" class="empty-row">No returns yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- end main-content -->
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add Book Modal -->
+  <div class="modal-overlay" id="bookModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bookModalTitle">➕ Add New Book</h3>
+        <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+      </div>
+      <form id="bookForm" onsubmit="handleBookSubmit(event)">
+        <input type="hidden" id="bookEditIsbn" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>ISBN *</label>
+            <input type="text" id="bookIsbn" placeholder="978-0-13-468599-1" required />
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="bookCategory" required>
+              <option value="">Select…</option>
+              <option>Fiction</option>
+              <option>Science</option>
+              <option>Technology</option>
+              <option>Mathematics</option>
+              <option>History</option>
+              <option>Reference</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" id="bookTitle" placeholder="Enter book title" required />
+        </div>
+        <div class="form-group">
+          <label>Author *</label>
+          <input type="text" id="bookAuthor" placeholder="Enter author name" required />
+        </div>
+        <div class="form-group">
+          <label>Number of Copies *</label>
+          <input type="number" id="bookCopies" min="1" value="1" required />
+        </div>
+        <div id="bookFormError" class="error-box" style="display:none;"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('bookModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="bookSubmitBtn">Add Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Student Modal -->
+  <div class="modal-overlay" id="studentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>➕ Register Student</h3>
+        <button class="modal-close" onclick="closeModal('studentModal')">✕</button>
+      </div>
+      <form id="studentForm" onsubmit="handleStudentSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Student ID *</label>
+            <input type="text" id="stuId" placeholder="e.g. STU001" required />
+          </div>
+          <div class="form-group">
+            <label>Department *</label>
+            <input type="text" id="stuDept" placeholder="e.g. Computer Science" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="stuName" placeholder="Enter full name" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="stuEmail" placeholder="student@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label>Phone *</label>
+            <input type="text" id="stuPhone" placeholder="10-digit number" required />
+          </div>
+        </div>
+        <div id="stuFormError" class="error-box" style="display:none;"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('studentModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Register Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Faculty Modal -->
+  <div class="modal-overlay" id="facultyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>➕ Register Faculty</h3>
+        <button class="modal-close" onclick="closeModal('facultyModal')">✕</button>
+      </div>
+      <form id="facultyForm" onsubmit="handleFacultySubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Faculty ID *</label>
+            <input type="text" id="facId" placeholder="e.g. FAC001" required />
+          </div>
+          <div class="form-group">
+            <label>Department *</label>
+            <input type="text" id="facDept" placeholder="e.g. Computer Science" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="facName" placeholder="Enter full name" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="facEmail" placeholder="faculty@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label>Phone *</label>
+            <input type="text" id="facPhone" placeholder="10-digit number" required />
+          </div>
+        </div>
+        <div id="facFormError" class="error-box" style="display:none;"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('facultyModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Register Faculty</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>⚠️ Confirm Delete</h3>
+        <button class="modal-close" onclick="closeModal('confirmModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage">Are you sure?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('confirmModal')">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
